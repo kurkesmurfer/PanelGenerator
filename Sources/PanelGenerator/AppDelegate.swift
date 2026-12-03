@@ -220,6 +220,11 @@ enum MenuBuilder {
         view.addItem(item("Actual Size", #selector(MainWindowController.pgZoomActual(_:)), key: "0", target: wc))
         view.addItem(item("Fit in Window", #selector(MainWindowController.pgZoomFit(_:)), key: "9", target: wc))
         view.addItem(.separator())
+        view.addItem(item("Reference Panel Left…", #selector(MainWindowController.pgReferenceLeft(_:)), target: wc))
+        view.addItem(item("Reference Panel Right…", #selector(MainWindowController.pgReferenceRight(_:)), target: wc))
+        view.addItem(item("Reload Reference Panels", #selector(MainWindowController.pgReloadReferences(_:)), target: wc))
+        view.addItem(item("Clear Reference Panels", #selector(MainWindowController.pgClearReferences(_:)), target: wc))
+        view.addItem(.separator())
         view.addItem(item("Inspector in Millimetres", #selector(MainWindowController.pgToggleInspectorUnits(_:)), target: wc))
         let snap = item("Snap to Grid", #selector(MainWindowController.pgToggleSnap(_:)), key: "G", target: wc)
         snap.state = wc.canvas.snapEnabled ? .on : .off

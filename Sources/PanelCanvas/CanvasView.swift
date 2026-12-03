@@ -58,6 +58,16 @@ package final class CanvasView: NSView {
     package var onChange: (() -> Void)?
     package var onSelectionChange: (() -> Void)?
 
+    /// Read-only panels shown flush against the left and right edges, on the
+    /// same grid, for aligning one module with the one it sits next to in
+    /// Rack. Drawn and snapped to; never selected, edited or saved.
+    package var leftNeighbour: NeighbourPanel? {
+        didSet { resizeToFitDocument(); needsDisplay = true }
+    }
+    package var rightNeighbour: NeighbourPanel? {
+        didSet { resizeToFitDocument(); needsDisplay = true }
+    }
+
     private var suppressNotifications = false
     var suppressUndoRegistration = false
     var lastUndoName: String?
@@ -102,13 +112,13 @@ package final class CanvasView: NSView {
     /// the scroll view, which swallows clicks, and only the 48 pt margin was
     /// live.
     var contentOrigin: CGPoint {
-        let s = document.pixelSize
-        return CGPoint(x: max(Self.margin, (bounds.width  - s.width  * zoom) / 2),
+        let s = workspaceSize
+        return CGPoint(x: max(Self.margin, (bounds.width  - s.width  * zoom) / 2) + leftExtent * zoom,
                        y: max(Self.margin, (bounds.height - s.height * zoom) / 2))
     }
 
     func resizeToFitDocument() {
-        let s = document.pixelSize
+        let s = workspaceSize
         var newSize = CGSize(width: s.width * zoom + Self.margin * 2,
                              height: s.height * zoom + Self.margin * 2)
         if let visible = enclosingScrollView?.contentView.bounds.size {

@@ -215,7 +215,7 @@ extension CanvasView {
             activeGuides = nil
             if snapToElements, labelSnap == nil, let bounds = orig.values.reduce(nil as CGRect?, { $0?.union($1) ?? $1 }) {
                 let raw = bounds.offsetBy(dx: dx, dy: dy)
-                let g = document.guideSnap(rect: raw, excluding: Set(orig.keys), threshold: guideThreshold)
+                let g = guideSnap(rect: raw, excluding: Set(orig.keys))
                 if let gx = g.dx { sdx = dx + gx }
                 if let gy = g.dy { sdy = dy + gy }
                 if g.dx != nil || g.dy != nil { activeGuides = g }
@@ -243,7 +243,7 @@ extension CanvasView {
             // the lines you see), else to the step.
             activeGuides = nil
             let lines = (snapToElements && rotation == 0)
-                ? document.guideLines(excluding: Set([primaryElement?.id].compactMap { $0 })) : nil
+                ? guideLines(excluding: Set([primaryElement?.id].compactMap { $0 })) : nil
             var caught = GuideSnap()
             func edge(_ raw: CGFloat, vertical: Bool) -> CGFloat {
                 guard let lines else { return snapVal(raw) }

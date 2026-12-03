@@ -59,7 +59,7 @@ extension CanvasView {
         } else if !flags.contains(.option) {
             // A point near another element's edge or centre takes that line
             // (per axis); the grid decides the other axis.
-            let g = snapToElements ? document.guideSnap(point: raw, threshold: guideThreshold) : GuideSnap()
+            let g = snapToElements ? guideSnap(point: raw) : GuideSnap()
             if snapEnabled { p = snappedCenter(p) }
             if let d = g.dx { p.x = raw.x + d }
             if let d = g.dy { p.y = raw.y + d }

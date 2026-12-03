@@ -206,6 +206,7 @@ extension MainWindowController {
             canvas.snapMode = .paperfaceGrid
             canvas.snapEnabled = true
         }
+        restoreNeighbours()
         reloadInspector()
         updateTitle()
         pgZoomFit(nil)

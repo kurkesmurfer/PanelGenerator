@@ -73,6 +73,7 @@ th { font-weight: 600; color: var(--muted); font-size: 12.5px; text-transform: u
     <li><a href="#place">5 · Placing and arranging</a></li>
     <li class="sub"><a href="#snap">Grids and snapping</a></li>
     <li class="sub"><a href="#guides">Smart guides</a></li>
+    <li class="sub"><a href="#reference">Reference panels side by side</a></li>
     <li class="sub"><a href="#copy">Copy, duplicate, flip</a></li>
     <li><a href="#draw">6 · Drawing shapes</a></li>
     <li><a href="#text">7 · Text, labels and titles</a></li>
@@ -246,6 +247,15 @@ are guide lines (View ▸ Snap to Elements). A dragged selection's edges or cent
 a pen point within 6 screen pixels of one locks to it on that axis, ahead of the grid; the lines
 that caught show in magenta. On a Paperface panel the frame lines are guides too.</p>
 
+<h3 id="reference">Reference panels side by side</h3>
+<p>View ▸ <b>Reference Panel Left…</b> / <b>Right…</b> shows another <code>.panelgen</code> flush against
+that edge, as the two modules sit in Rack: same grid, same scale, rows and HP lines running on across
+the seam (a teal line). The reference is read-only — drawn with a faint veil and a label, never selected
+or saved — but its element edges and centres are smart guides, so a cell edge or title on this panel
+locks onto the matching one next door. Use it to line up a family (GTO beside GTS) before a session in
+Rack shows the step. Each panel remembers its references (in the app's preferences, not in the file),
+and they are re-read from disk whenever PanelGenerator comes to the front; Reload and Clear Reference
+Panels are in the same menu.</p>
 <h3 id="copy">Copy, duplicate, flip</h3>
 <table>
 <tr><th>Command</th><th>Keys</th><th>Does</th></tr>

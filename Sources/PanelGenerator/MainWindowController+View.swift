@@ -16,7 +16,7 @@ extension MainWindowController {
     @objc func pgZoomFit(_ sender: Any?) {
         guard let sv = scrollView else { return }
         let visible = sv.contentSize
-        let size = canvas.document.pixelSize
+        let size = canvas.workspaceSize
         guard visible.width > 10, visible.height > 10 else { return }
         canvas.zoom = min(visible.width / size.width, visible.height / size.height) * 0.92
         sv.documentView?.scroll(NSPoint(x: 0, y: 0))

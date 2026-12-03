@@ -31,6 +31,7 @@ final class MainWindowController: NSWindowController, NSMenuItemValidation {
             self?.markDirty()
             self?.layerList.rebuild()
         }
+        observeNeighbourChanges()
         canvas.onSelectionChange = { [weak self] in
             self?.reloadInspector()
             self?.layerList.rebuild()

@@ -20,6 +20,8 @@ extension CanvasView {
         ctx.translateBy(x: origin.x, y: origin.y)
         ctx.scaleBy(x: zoom, y: zoom)
 
+        drawNeighbours(in: ctx)
+
         // Panel shadow
         let panelRect = CGRect(origin: .zero, size: document.pixelSize)
         ctx.setShadow(offset: CGSize(width: 0, height: -3 / zoom), blur: 10 / zoom,
@@ -59,8 +61,9 @@ extension CanvasView {
         drawToolHint()
     }
 
-    private func drawGrid(in ctx: CGContext) {
-        let size = document.pixelSize
+    func drawGrid(in ctx: CGContext, _ panel: PanelDocument? = nil) {
+        let doc = panel ?? document
+        let size = doc.pixelSize
         let minor = PanelMetrics.pixelsPerHP
         ctx.saveGState()
         ctx.clip(to: CGRect(origin: .zero, size: size))
@@ -97,9 +100,10 @@ extension CanvasView {
     /// shifted) positions, and faint hairlines on the column centres and
     /// row centre-lines, so the cell raster reads at a glance and is not
     /// mistaken for the Serge grid. Works on light and dark faces alike.
-    private func drawPaperfaceGrid(in ctx: CGContext) {
-        let l = PaperfaceGrid.lines(for: document)
-        let size = document.pixelSize
+    func drawPaperfaceGrid(in ctx: CGContext, _ panel: PanelDocument? = nil) {
+        let doc = panel ?? document
+        let l = PaperfaceGrid.lines(for: doc)
+        let size = doc.pixelSize
         ctx.saveGState()
         ctx.clip(to: CGRect(origin: .zero, size: size))
         let main = NSColor(calibratedRed: 0.0, green: 0.62, blue: 0.86, alpha: 1)
@@ -121,7 +125,7 @@ extension CanvasView {
         }
         // Frame: where the artwork starts and ends (and the double line
         // between two sections), in green so it is not taken for a row.
-        if let fr = PaperfaceGrid.frame(for: document) {
+        if let fr = PaperfaceGrid.frame(for: doc) {
             ctx.setStrokeColor(NSColor.systemGreen.withAlphaComponent(0.75).cgColor)
             ctx.setLineWidth(1 / zoom)
             for (i, y) in fr.all.map({ $0 / PanelMetrics.mmPerPixel }).enumerated() {
@@ -138,11 +142,12 @@ extension CanvasView {
         ctx.restoreGState()
     }
 
-    private func drawSergeGrid(in ctx: CGContext, lines: SergeGrid.Lines? = nil) {
-        let l = lines ?? SergeGrid.lines(for: document)
+    func drawSergeGrid(in ctx: CGContext, _ panel: PanelDocument? = nil, lines: SergeGrid.Lines? = nil) {
+        let doc = panel ?? document
+        let l = lines ?? SergeGrid.lines(for: doc)
         guard !l.mainRows.isEmpty || !l.halfRows.isEmpty else { return }
         ctx.saveGState()
-        ctx.clip(to: CGRect(origin: .zero, size: document.pixelSize))
+        ctx.clip(to: CGRect(origin: .zero, size: doc.pixelSize))
 
         func dots(rows: [CGFloat], cols: [CGFloat], radius: CGFloat, alpha: CGFloat) {
             guard !rows.isEmpty, !cols.isEmpty else { return }
@@ -165,11 +170,12 @@ extension CanvasView {
     /// intersection of the panel's own configured N x M divisions, plus (if
     /// Serge-style half positions are on) dimmer dots at the half-row/
     /// half-lane crossings -- same two-tier treatment as `drawSergeGrid`.
-    private func drawCustomGrid(in ctx: CGContext) {
-        let l = CustomGrid.lines(for: document)
+    func drawCustomGrid(in ctx: CGContext, _ panel: PanelDocument? = nil) {
+        let doc = panel ?? document
+        let l = CustomGrid.lines(for: doc)
         guard !l.mainCols.isEmpty, !l.mainRows.isEmpty else { return }
         ctx.saveGState()
-        ctx.clip(to: CGRect(origin: .zero, size: document.pixelSize))
+        ctx.clip(to: CGRect(origin: .zero, size: doc.pixelSize))
 
         func dots(rows: [CGFloat], cols: [CGFloat], radius: CGFloat, alpha: CGFloat) {
             guard !rows.isEmpty, !cols.isEmpty else { return }
@@ -284,12 +290,14 @@ extension CanvasView {
     /// across the whole panel.
     private func drawGuides(in ctx: CGContext) {
         guard let g = activeGuides else { return }
-        let size = document.pixelSize
+        // Across the neighbours too: the line that caught may be on one.
+        let size = workspaceSize
+        let x0 = -leftExtent, x1 = document.pixelSize.width + rightExtent
         ctx.saveGState()
         ctx.setStrokeColor(NSColor.systemPink.withAlphaComponent(0.9).cgColor)
         ctx.setLineWidth(1 / zoom)
         for x in g.xs { ctx.move(to: CGPoint(x: x, y: 0)); ctx.addLine(to: CGPoint(x: x, y: size.height)) }
-        for y in g.ys { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: size.width, y: y)) }
+        for y in g.ys { ctx.move(to: CGPoint(x: x0, y: y)); ctx.addLine(to: CGPoint(x: x1, y: y)) }
         ctx.strokePath()
         ctx.restoreGState()
     }
