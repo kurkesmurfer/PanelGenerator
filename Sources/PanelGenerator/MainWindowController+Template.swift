@@ -44,6 +44,7 @@ extension MainWindowController {
 
     @objc func pgUnlinkTemplate(_ sender: Any?) {
         canvas.applyDocument({ var d = canvas.document; d.template = nil; return d }(), name: "Unlink Template")
+        refreshTemplateNeighbour()
         reloadInspector()
     }
 
@@ -55,13 +56,29 @@ extension MainWindowController {
         reloadInspector()
     }
 
-    /// The template as the right-hand reference panel.
+    /// Shows or hides the template, outermost on the right. The reference
+    /// panels are not touched.
     @objc func pgShowTemplateBeside(_ sender: Any?) {
-        guard let path = canvas.document.template, let t = canvas.document.templateDocument else {
-            NSSound.beep(); return
+        if canvas.templateNeighbour != nil {
+            canvas.templateNeighbour = nil
+        } else {
+            guard let path = canvas.document.template, let t = canvas.document.templateDocument else {
+                NSSound.beep(); return
+            }
+            canvas.templateNeighbour = NeighbourPanel(url: URL(fileURLWithPath: path), document: t)
         }
-        canvas.rightNeighbour = NeighbourPanel(url: URL(fileURLWithPath: path), document: t)
         pgZoomFit(nil)
+        reloadInspector()
+    }
+
+    /// After the template changed on disk, or the link changed.
+    func refreshTemplateNeighbour() {
+        guard canvas.templateNeighbour != nil else { return }
+        if let path = canvas.document.template, let t = canvas.document.templateDocument {
+            canvas.templateNeighbour = NeighbourPanel(url: URL(fileURLWithPath: path), document: t)
+        } else {
+            canvas.templateNeighbour = nil
+        }
     }
 
     /// Edit ▸ House Slot ▸ … (tag indexes Template.slots; -1 clears).

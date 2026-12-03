@@ -29,7 +29,8 @@ extension InspectorView {
         let wc = window?.windowController as? MainWindowController
         var buttons: [NSButton] = [makeButton("Link…") { wc?.pgLinkTemplate(nil) }]
         if document.template != nil {
-            buttons.append(makeButton("Show") { wc?.pgShowTemplateBeside(nil) })
+            let shown = canvas?.templateNeighbour != nil
+            buttons.append(makeButton(shown ? "Hide" : "Show") { wc?.pgShowTemplateBeside(nil) })
             buttons.append(makeButton("Unlink") { wc?.pgUnlinkTemplate(nil) })
         }
         addButtonRow(buttons)

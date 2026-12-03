@@ -207,6 +207,7 @@ extension MainWindowController {
             canvas.snapEnabled = true
         }
         restoreNeighbours()
+        canvas.templateNeighbour = nil
         reloadInspector()
         updateTitle()
         pgZoomFit(nil)

@@ -67,6 +67,11 @@ package final class CanvasView: NSView {
     package var rightNeighbour: NeighbourPanel? {
         didSet { resizeToFitDocument(); needsDisplay = true }
     }
+    /// The panel's template, shown outermost on the right. Separate from the
+    /// reference panels, so showing or hiding it leaves them alone.
+    package var templateNeighbour: NeighbourPanel? {
+        didSet { resizeToFitDocument(); needsDisplay = true }
+    }
 
     private var suppressNotifications = false
     var suppressUndoRegistration = false

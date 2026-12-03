@@ -20,13 +20,16 @@ package struct NeighbourPanel {
 extension CanvasView {
 
     var leftExtent: CGFloat { leftNeighbour?.document.pixelSize.width ?? 0 }
-    var rightExtent: CGFloat { rightNeighbour?.document.pixelSize.width ?? 0 }
+    var rightExtent: CGFloat {
+        (rightNeighbour?.document.pixelSize.width ?? 0) + (templateNeighbour?.document.pixelSize.width ?? 0)
+    }
 
     /// Everything drawn: the panel and its neighbours side by side.
     package var workspaceSize: CGSize {
         let s = document.pixelSize
         let h = [s.height, leftNeighbour?.document.pixelSize.height ?? 0,
-                 rightNeighbour?.document.pixelSize.height ?? 0].max() ?? s.height
+                 rightNeighbour?.document.pixelSize.height ?? 0,
+                 templateNeighbour?.document.pixelSize.height ?? 0].max() ?? s.height
         return CGSize(width: leftExtent + s.width + rightExtent, height: h)
     }
 
@@ -34,7 +37,9 @@ extension CanvasView {
     var placedNeighbours: [(panel: NeighbourPanel, dx: CGFloat)] {
         var out: [(NeighbourPanel, CGFloat)] = []
         if let l = leftNeighbour { out.append((l, -l.document.pixelSize.width)) }
-        if let r = rightNeighbour { out.append((r, document.pixelSize.width)) }
+        var x = document.pixelSize.width
+        if let r = rightNeighbour { out.append((r, x)); x += r.document.pixelSize.width }
+        if let t = templateNeighbour { out.append((t, x)) }
         return out
     }
 
@@ -62,7 +67,9 @@ extension CanvasView {
             let attrs: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 10 / zoom, weight: .medium),
                 .foregroundColor: NSColor.white.withAlphaComponent(0.6)]
-            let label = "REFERENCE · \(name) (\(doc.widthHP) HP)" as NSString
+            let templateDX = document.pixelSize.width + (rightNeighbour?.document.pixelSize.width ?? 0)
+            let kind = templateNeighbour != nil && abs(dx - templateDX) < 0.01 ? "TEMPLATE" : "REFERENCE"
+            let label = "\(kind) · \(name) (\(doc.widthHP) HP)" as NSString
             let size = label.size(withAttributes: attrs)
             label.draw(at: CGPoint(x: (rect.width - size.width) / 2, y: -size.height - 4 / zoom),
                        withAttributes: attrs)
@@ -75,9 +82,8 @@ extension CanvasView {
             ctx.setLineWidth(1 / zoom)
             let h = workspaceSize.height
             if leftNeighbour != nil { ctx.move(to: .zero); ctx.addLine(to: CGPoint(x: 0, y: h)) }
-            if rightNeighbour != nil {
-                let w = document.pixelSize.width
-                ctx.move(to: CGPoint(x: w, y: 0)); ctx.addLine(to: CGPoint(x: w, y: h))
+            for dx in placedNeighbours.map(\.dx) where dx > 0 {
+                ctx.move(to: CGPoint(x: dx, y: 0)); ctx.addLine(to: CGPoint(x: dx, y: h))
             }
             ctx.strokePath()
             ctx.restoreGState()

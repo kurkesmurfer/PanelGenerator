@@ -38,6 +38,9 @@ extension MainWindowController {
     /// action in this switch.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
+        case #selector(pgShowTemplateBeside(_:)):
+            menuItem.title = canvas.templateNeighbour != nil ? "Hide Template" : "Show Template Beside"
+            return canvas.templateNeighbour != nil || canvas.document.templateDocument != nil
         case #selector(pgToggleSnap(_:)):
             menuItem.state = canvas.snapEnabled ? .on : .off
         case #selector(pgSetSnapStep(_:)):
