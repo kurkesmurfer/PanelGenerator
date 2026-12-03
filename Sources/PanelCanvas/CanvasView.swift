@@ -61,10 +61,11 @@ package final class CanvasView: NSView {
     /// Read-only panels shown flush against the left and right edges, on the
     /// same grid, for aligning one module with the one it sits next to in
     /// Rack. Drawn and snapped to; never selected, edited or saved.
-    package var leftNeighbour: NeighbourPanel? {
+    /// Nearest first: [0] butts against the panel, each next one further out.
+    package var leftNeighbours: [NeighbourPanel] = [] {
         didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
     }
-    package var rightNeighbour: NeighbourPanel? {
+    package var rightNeighbours: [NeighbourPanel] = [] {
         didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
     }
     /// The panel's template, shown outermost on the right. Separate from the

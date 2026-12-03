@@ -19,28 +19,34 @@ package struct NeighbourPanel {
 
 extension CanvasView {
 
-    var leftExtent: CGFloat { leftNeighbour?.document.pixelSize.width ?? 0 }
+    var leftExtent: CGFloat { leftNeighbours.reduce(0) { $0 + $1.document.pixelSize.width } }
     var rightExtent: CGFloat {
-        (rightNeighbour?.document.pixelSize.width ?? 0) + (templateNeighbour?.document.pixelSize.width ?? 0)
+        rightNeighbours.reduce(0) { $0 + $1.document.pixelSize.width }
+            + (templateNeighbour?.document.pixelSize.width ?? 0)
     }
 
     /// Everything drawn: the panel and its neighbours side by side.
     package var workspaceSize: CGSize {
         let s = document.pixelSize
-        let h = [s.height, leftNeighbour?.document.pixelSize.height ?? 0,
-                 rightNeighbour?.document.pixelSize.height ?? 0,
-                 templateNeighbour?.document.pixelSize.height ?? 0].max() ?? s.height
+        let h = placedNeighbours.map(\.panel.document.pixelSize.height).reduce(s.height, max)
         return CGSize(width: leftExtent + s.width + rightExtent, height: h)
     }
 
-    /// Neighbours with the x offset they are drawn at.
+    /// Neighbours with the x offset they are drawn at, the template last.
     var placedNeighbours: [(panel: NeighbourPanel, dx: CGFloat)] {
         var out: [(NeighbourPanel, CGFloat)] = []
-        if let l = leftNeighbour { out.append((l, -l.document.pixelSize.width)) }
-        var x = document.pixelSize.width
-        if let r = rightNeighbour { out.append((r, x)); x += r.document.pixelSize.width }
+        var x: CGFloat = 0
+        for l in leftNeighbours { x -= l.document.pixelSize.width; out.append((l, x)) }
+        x = document.pixelSize.width
+        for r in rightNeighbours { out.append((r, x)); x += r.document.pixelSize.width }
         if let t = templateNeighbour { out.append((t, x)) }
         return out
+    }
+
+    /// Where the template is drawn, if it is shown.
+    var templateDX: CGFloat? {
+        templateNeighbour == nil ? nil
+            : document.pixelSize.width + rightNeighbours.reduce(0) { $0 + $1.document.pixelSize.width }
     }
 
     func drawNeighbours(in ctx: CGContext) {
@@ -67,8 +73,7 @@ extension CanvasView {
             let attrs: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 10 / zoom, weight: .medium),
                 .foregroundColor: NSColor.white.withAlphaComponent(0.6)]
-            let templateDX = document.pixelSize.width + (rightNeighbour?.document.pixelSize.width ?? 0)
-            let kind = templateNeighbour != nil && abs(dx - templateDX) < 0.01 ? "TEMPLATE" : "REFERENCE"
+            let kind = templateDX.map { abs(dx - $0) < 0.01 } == true ? "TEMPLATE" : "REFERENCE"
             let label = "\(kind) · \(name) (\(doc.widthHP) HP)" as NSString
             let size = label.size(withAttributes: attrs)
             label.draw(at: CGPoint(x: (rect.width - size.width) / 2, y: -size.height - 4 / zoom),
@@ -82,9 +87,10 @@ extension CanvasView {
             ctx.setStrokeColor(NSColor.systemTeal.withAlphaComponent(0.8).cgColor)
             ctx.setLineWidth(1 / zoom)
             let h = workspaceSize.height
-            if leftNeighbour != nil { ctx.move(to: .zero); ctx.addLine(to: CGPoint(x: 0, y: h)) }
-            for dx in placedNeighbours.map(\.dx) where dx > 0 {
-                ctx.move(to: CGPoint(x: dx, y: 0)); ctx.addLine(to: CGPoint(x: dx, y: h))
+            for (n, dx) in placedNeighbours {
+                for x in [dx, dx + n.document.pixelSize.width] {
+                    ctx.move(to: CGPoint(x: x, y: 0)); ctx.addLine(to: CGPoint(x: x, y: h))
+                }
             }
             ctx.strokePath()
             ctx.restoreGState()
