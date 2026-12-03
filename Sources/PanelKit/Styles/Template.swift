@@ -79,6 +79,71 @@ package enum Template {
     }
 }
 
+extension Template {
+
+    /// A rule broken around centred text — two strokes with a gap at the
+    /// panel's centre, the Serge line either side of SERGE MODULAR. The gap
+    /// keeps its width, so the text stays clear; the outer ends keep their
+    /// margins (stretch) or their distance from the centre in proportion to
+    /// the width (scale). Nil for a path that is not split at the centre;
+    /// that one stretches or scales as a whole.
+    static func splitRule(_ e: PanelElement, anchor: String, width W: CGFloat,
+                          templateWidth tW: CGFloat) -> (x: CGFloat, w: CGFloat, pathData: String)? {
+        guard e.kind == .path, let d = e.pathData, let unit = SVGPath.path(fromD: d), e.w > 0 else { return nil }
+        let c = tW / 2, c2 = W / 2, eps: CGFloat = 0.5
+        func absX(_ u: CGFloat) -> CGFloat { e.x + u * e.w }
+
+        var xs: [CGFloat] = []
+        var crosses = false
+        var current: CGFloat?
+        unit.applyWithBlock { el in
+            let n: Int
+            switch el.pointee.type {
+            case .moveToPoint, .addLineToPoint: n = 1
+            case .addQuadCurveToPoint: n = 2
+            case .addCurveToPoint: n = 3
+            default: n = 0
+            }
+            guard n > 0 else { return }
+            let end = absX(el.pointee.points[n - 1].x)
+            for i in 0..<n { xs.append(absX(el.pointee.points[i].x)) }
+            if el.pointee.type != .moveToPoint, let p = current,
+               (p < c - eps && end > c + eps) || (p > c + eps && end < c - eps) { crosses = true }
+            current = end
+        }
+        let left = xs.filter { $0 < c }, right = xs.filter { $0 >= c }
+        guard !crosses, let outL = left.min(), let inL = left.max(),
+              let inR = right.min(), let outR = right.max(), inL < c - eps, inR > c + eps else { return nil }
+
+        let inL2 = c2 - (c - inL), inR2 = c2 + (inR - c)
+        var outL2 = anchor == "stretch" ? outL : c2 - (c - outL) * W / tW
+        var outR2 = anchor == "stretch" ? outR + (W - tW) : c2 + (outR - c) * W / tW
+        outL2 = min(outL2, inL2); outR2 = max(outR2, inR2)
+        func map(_ x: CGFloat) -> CGFloat {
+            if x < c {
+                return inL - outL < 0.001 ? inL2 : outL2 + (x - outL) * (inL2 - outL2) / (inL - outL)
+            }
+            return outR - inR < 0.001 ? inR2 : inR2 + (x - inR) * (outR2 - inR2) / (outR - inR)
+        }
+        let nx = outL2, nw = max(outR2 - outL2, 0.01)
+        func unitPoint(_ p: CGPoint) -> CGPoint { CGPoint(x: (map(absX(p.x)) - nx) / nw, y: p.y) }
+        let out = CGMutablePath()
+        unit.applyWithBlock { el in
+            let pts = el.pointee.points
+            switch el.pointee.type {
+            case .moveToPoint: out.move(to: unitPoint(pts[0]))
+            case .addLineToPoint: out.addLine(to: unitPoint(pts[0]))
+            case .addQuadCurveToPoint: out.addQuadCurve(to: unitPoint(pts[1]), control: unitPoint(pts[0]))
+            case .addCurveToPoint:
+                out.addCurve(to: unitPoint(pts[2]), control1: unitPoint(pts[0]), control2: unitPoint(pts[1]))
+            case .closeSubpath: out.closeSubpath()
+            @unknown default: break
+            }
+        }
+        return (nx, nw, PathSVG.d(out, decimals: 6))
+    }
+}
+
 extension PanelDocument {
 
     /// The linked template, or nil when there is none or it is missing.
@@ -156,6 +221,12 @@ extension PanelDocument {
         for slot in Template.slots {
             for e in rest where e.houseSlot == slot {
                 var c = fresh(e)
+                if let a = e.houseAnchor, a == "stretch" || a == "scale",
+                   let split = Template.splitRule(e, anchor: a, width: width, templateWidth: tWidth) {
+                    c.x = split.x; c.w = split.w; c.pathData = split.pathData
+                    out.append(c)
+                    continue
+                }
                 switch (e.houseAnchor, e.kind == .text) {
                 case ("left", _):        break
                 case ("right", _):       c.x += width - tWidth

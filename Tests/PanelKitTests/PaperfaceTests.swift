@@ -647,3 +647,26 @@ final class TemplateStretchTests: XCTestCase {
         XCTAssertEqual(k.x, 85.8 * 240 / 390, accuracy: 0.01); XCTAssertEqual(k.w, 218.4 * 240 / 390, accuracy: 0.01)
     }
 }
+
+final class TemplateSplitRuleTests: XCTestCase {
+    /// The Serge rule either side of SERGE MODULAR: the gap keeps its width.
+    func testSplitRuleKeepsItsGap() {
+        var rule = ElementKind.path.defaultElement(at: .zero)
+        rule.x = 85.8; rule.w = 218.4; rule.y = 30; rule.h = 0.5
+        rule.pathData = "M 0 0 L 0.339306 0 M 0.660694 0 L 1 0"
+        let gapL = 85.8 + 0.339306 * 218.4, gapR = 85.8 + 0.660694 * 218.4   // around 195
+        for (anchor, W) in [("scale", CGFloat(180)), ("scale", 270), ("stretch", 270)] {
+            let r = Template.splitRule(rule, anchor: anchor, width: W, templateWidth: 390)!
+            let p = SVGPath.path(fromD: r.pathData)!
+            var xs: [CGFloat] = []
+            p.applyWithBlock { xs.append(r.x + $0.pointee.points[0].x * r.w) }
+            XCTAssertEqual(xs.count, 4)
+            XCTAssertEqual(xs[1], W / 2 - (195 - gapL), accuracy: 0.05, "\(anchor) \(W)")
+            XCTAssertEqual(xs[2], W / 2 + (gapR - 195), accuracy: 0.05, "\(anchor) \(W)")
+            XCTAssertLessThan(xs[0], xs[1]); XCTAssertGreaterThan(xs[3], xs[2])
+            XCTAssertGreaterThanOrEqual(xs[0], 0); XCTAssertLessThanOrEqual(xs[3], W)
+        }
+        rule.pathData = "M 0 0 L 1 0"                                       // not split
+        XCTAssertNil(Template.splitRule(rule, anchor: "scale", width: 180, templateWidth: 390))
+    }
+}
