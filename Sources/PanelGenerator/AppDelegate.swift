@@ -220,7 +220,8 @@ enum MenuBuilder {
         edit.addItem(slotItem)
         let anchorItem = NSMenuItem(title: "House Anchor", action: nil, keyEquivalent: "")
         let anchorMenu = NSMenu(title: "House Anchor")
-        for (i, name) in ["Centre", "Left Edge", "Right Edge", "Before Title"].enumerated() {
+        for (i, name) in ["Centre", "Left Edge", "Right Edge", "Before Title",
+                          "Stretch (keep both margins)", "Scale with Width"].enumerated() {
             let mi = item(name, #selector(MainWindowController.pgSetHouseAnchor(_:)), target: wc); mi.tag = i
             anchorMenu.addItem(mi)
         }

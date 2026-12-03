@@ -25,7 +25,7 @@ import CoreGraphics
 package enum Template {
 
     package static let slots = ["title", "logo", "footer", "other"]
-    package static let anchors = ["centre", "left", "right", "beforeTitle"]
+    package static let anchors = ["centre", "left", "right", "beforeTitle", "stretch", "scale"]
 
     // MARK: Paths
 
@@ -146,20 +146,25 @@ extension PanelDocument {
             out += titleElements()
         }
 
-        // Everything else, group by group.
+        // Everything else, each by its own anchor. Centre, left and right
+        // move every element of a slot by the same amount, so a group keeps
+        // its shape; stretch and scale change an element's width (a rule, a
+        // frame), never a text's.
         let rest = house.filter { e in
             !(e.houseSlot == "title" && e.kind == .text) && !lockup.contains { $0.id == e.id }
         }
         for slot in Template.slots {
-            let group = rest.filter { $0.houseSlot == slot }
-            guard !group.isEmpty else { continue }
-            let dx: CGFloat
-            switch group.first?.houseAnchor {
-            case "left":  dx = 0
-            case "right": dx = width - tWidth
-            default:      dx = (width - tWidth) / 2
+            for e in rest where e.houseSlot == slot {
+                var c = fresh(e)
+                switch (e.houseAnchor, e.kind == .text) {
+                case ("left", _):        break
+                case ("right", _):       c.x += width - tWidth
+                case ("stretch", false): c.w = max(1, e.w + width - tWidth)
+                case ("scale", false):   c.x = e.x * width / tWidth; c.w = max(1, e.w * width / tWidth)
+                default:                 c.x += (width - tWidth) / 2
+                }
+                out.append(c)
             }
-            out += group.map { var c = fresh($0); c.x += dx; return c }
         }
         return out
     }

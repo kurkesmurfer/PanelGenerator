@@ -41,7 +41,8 @@ extension InspectorView {
         guard let slot = el.houseSlot else { return }
         label("House")
         let anchor = el.houseAnchor ?? "centre"
-        let text = NSTextField(labelWithString: "\(slot.capitalized) · \(anchor == "beforeTitle" ? "before title" : anchor)")
+        let shown = ["beforeTitle": "before title", "stretch": "stretch", "scale": "scales with width"][anchor] ?? anchor
+        let text = NSTextField(labelWithString: "\(slot.capitalized) · \(shown)")
         text.font = NSFont.systemFont(ofSize: 11)
         text.toolTip = "Drawn on every panel that links this template. Edit ▸ House Slot / House Anchor."
         addControl(text)

@@ -627,3 +627,23 @@ final class AdoptStyleTests: XCTestCase {
         XCTAssertFalse(jack.adoptStyle(from: knob))
     }
 }
+
+final class TemplateStretchTests: XCTestCase {
+    func testStretchAndScaleFollowTheWidth() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pg-tpl-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var t = PanelDocument(); t.widthHP = 26                       // 390 px
+        var rule = ElementKind.line.defaultElement(at: .zero)
+        rule.name = "Rule"; rule.x = 85.8; rule.w = 218.4; rule.y = 30; rule.h = 1
+        rule.houseSlot = "other"; rule.houseAnchor = "stretch"
+        var rule2 = rule; rule2.id = UUID(); rule2.name = "Rule2"; rule2.houseAnchor = "scale"
+        t.elements = [rule, rule2]
+        let url = dir.appendingPathComponent("H.panelgen"); try t.save(to: url)
+        var doc = PanelDocument(); doc.widthHP = 16; doc.template = url.path   // 240 px
+        let out = doc.houseElements()
+        let s = out.first { $0.name == "Rule" }!, k = out.first { $0.name == "Rule2" }!
+        XCTAssertEqual(s.x, 85.8, accuracy: 0.01); XCTAssertEqual(s.frame.maxX, 240 - 85.8, accuracy: 0.01)
+        XCTAssertEqual(k.x, 85.8 * 240 / 390, accuracy: 0.01); XCTAssertEqual(k.w, 218.4 * 240 / 390, accuracy: 0.01)
+    }
+}
