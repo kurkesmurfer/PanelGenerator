@@ -85,6 +85,8 @@ extension MainWindowController {
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             self?.reloadNeighbours()
+            self?.canvas.needsDisplay = true      // a template may have changed
+            self?.reloadInspector()
         }
     }
 }

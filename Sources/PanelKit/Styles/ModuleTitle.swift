@@ -118,6 +118,7 @@ extension PanelDocument {
         return title
     }
 
-    /// What is drawn: the panel's own elements and the module title.
-    package var artwork: [PanelElement] { elements + titleElements() }
+    /// What is drawn: the panel's own elements, the module title and the
+    /// template's house elements (Template.swift).
+    package var artwork: [PanelElement] { elements + houseElements() }
 }

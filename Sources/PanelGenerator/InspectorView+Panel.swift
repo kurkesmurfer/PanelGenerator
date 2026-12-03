@@ -45,6 +45,8 @@ extension InspectorView {
             self?.canvas?.mutateDocument(name: "Module Title") { $0.title = t.isEmpty ? nil : t }
         }
 
+        buildTemplateRow()
+
         label("Width (HP)")
         let hp = makeField(value: String(document.widthHP))
         addControl(hp)

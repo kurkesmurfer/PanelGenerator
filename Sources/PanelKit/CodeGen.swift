@@ -375,6 +375,11 @@ package enum CodeGen {
     package static func warnings(_ doc: PanelDocument) -> [String] {
         var out: [String] = []
 
+        if doc.templateMissing, let t = doc.template {
+            out.append("Template \((t as NSString).lastPathComponent) not found (\(t)). The panel is drawn "
+                + "without its house elements (logo, footer) and with the design language's title.")
+        }
+
         // The plugin slug names the widget library, its header and its
         // namespace, so leaving it at the default quietly produces a
         // MyPluginWidgets.hpp that no plugin wants to include.

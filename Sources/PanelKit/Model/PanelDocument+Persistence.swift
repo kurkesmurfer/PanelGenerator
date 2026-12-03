@@ -15,6 +15,7 @@ extension PanelDocument {
         // as 0, and without this it would carry that 0 for the rest of its life.
         var out = self
         out.schemaVersion = Self.currentSchemaVersion
+        out.template = template.map { Template.relative($0, from: url) }
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try enc.encode(out)
@@ -26,6 +27,8 @@ extension PanelDocument {
         // A plugin's bundled fonts (res/fonts) are registered first, so labels
         // set in them render in their own face rather than the system font.
         FontLibrary.registerFonts(near: url)
-        return try JSONDecoder().decode(PanelDocument.self, from: Data(contentsOf: url))
+        var doc = try JSONDecoder().decode(PanelDocument.self, from: Data(contentsOf: url))
+        doc.template = doc.template.map { Template.absolute($0, from: url) }
+        return doc
     }
 }

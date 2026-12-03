@@ -492,3 +492,85 @@ final class PanelHeightTests: XCTestCase {
         XCTAssertTrue(SVGExporter.componentsSVG(doc).contains(#"height="128.5mm""#))
     }
 }
+
+final class TemplateTests: XCTestCase {
+    private func makeTemplate(in dir: URL) throws -> URL {
+        var t = PanelDocument(); t.widthHP = 10
+        var title = ElementKind.text.defaultElement(at: .zero)
+        title.params.text = "TITLE"; title.params.fontSize = 14
+        title.w = 60; title.h = 16; title.x = 55; title.y = 10
+        title.houseSlot = "title"
+        var logo = ElementKind.box.defaultElement(at: .zero)
+        logo.name = "Logo Part"; logo.x = 40; logo.y = 8; logo.w = 10; logo.h = 20
+        logo.houseSlot = "logo"; logo.houseAnchor = "beforeTitle"
+        var footer = ElementKind.text.defaultElement(at: .zero)
+        footer.params.text = "kurkesmurfer"; footer.w = 70; footer.h = 12; footer.x = 40; footer.y = 360
+        footer.houseSlot = "footer"
+        var note = ElementKind.text.defaultElement(at: .zero); note.params.text = "not house"
+        t.elements = [title, logo, footer, note]
+        let url = dir.appendingPathComponent("_House.panelgen")
+        try t.save(to: url)
+        return url
+    }
+
+    func testHouseElementsFollowTheTemplate() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pg-tpl-\(UUID().uuidString)")
+        let sub = dir.appendingPathComponent("Panels")
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let tURL = try makeTemplate(in: dir)
+
+        var doc = PanelDocument(); doc.widthHP = 20; doc.title = "Gts"
+        var looseFooter = ElementKind.text.defaultElement(at: .zero)
+        looseFooter.params.text = "KURKESMURFER"; looseFooter.x = 100; looseFooter.y = 362; looseFooter.w = 70; looseFooter.h = 12
+        doc.elements = [looseFooter]
+        let removed = doc.adoptTemplate(tURL.path)
+        XCTAssertEqual(removed.count, 1)
+        XCTAssertTrue(doc.elements.isEmpty)
+
+        // Stored relative, read back absolute.
+        let pURL = sub.appendingPathComponent("GTS.panelgen")
+        try doc.save(to: pURL)
+        let raw = try String(contentsOf: pURL, encoding: .utf8)
+        XCTAssertTrue(raw.contains(#""template" : "..\/_House.panelgen""#) || raw.contains(#""template" : "../_House.panelgen""#), raw)
+        let back = try PanelDocument.load(from: pURL)
+        XCTAssertEqual(back.template, tURL.standardizedFileURL.path)
+
+        let house = back.houseElements()
+        XCTAssertEqual(house.count, 3)                      // logo, title, footer — not the note
+        let title = house.first { $0.kind == .text && $0.params.text == "GTS" }!   // template title is capitals
+        let logo = house.first { $0.name == "Logo Part" }!
+        let footer = house.first { $0.params.text == "kurkesmurfer" }!
+        let w = back.pixelSize.width
+        // Lockup centred as a pair, template gap kept, heights kept.
+        XCTAssertEqual(title.minXGap(after: logo), 55 - 50, accuracy: 0.01)
+        XCTAssertEqual((logo.x + title.frame.maxX) / 2, w / 2, accuracy: 0.01)
+        XCTAssertEqual(title.center.y, 18, accuracy: 0.01)
+        // Footer centred by the width difference.
+        XCTAssertEqual(footer.x, 40 + (w - 150) / 2, accuracy: 0.01)
+        XCTAssertTrue(SVGExporter.documentSVG(back).contains("<!-- Template: _House.panelgen · digest "))
+
+        // Missing template: the design language's title, and a warning.
+        try FileManager.default.removeItem(at: tURL)
+        let lost = try PanelDocument.load(from: pURL)
+        XCTAssertTrue(lost.templateMissing)
+        XCTAssertEqual(lost.houseElements().map(\.params.text), lost.titleElements().map(\.params.text))
+        XCTAssertTrue(CodeGen.warnings(lost).contains { $0.contains("_House.panelgen not found") })
+    }
+
+    func testDetachKeepsTheLook() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pg-tpl-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let tURL = try makeTemplate(in: dir)
+        var doc = PanelDocument(); doc.widthHP = 12; doc.title = "Head"; doc.template = tURL.path
+        let before = doc.artwork.map(\.frame)
+        doc.detachTemplate()
+        XCTAssertNil(doc.template); XCTAssertNil(doc.title)
+        XCTAssertEqual(doc.artwork.map(\.frame), before)
+    }
+}
+
+private extension PanelElement {
+    func minXGap(after other: PanelElement) -> CGFloat { frame.minX - other.frame.maxX }
+}

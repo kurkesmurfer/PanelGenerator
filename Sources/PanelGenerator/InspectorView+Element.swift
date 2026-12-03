@@ -107,6 +107,8 @@ extension InspectorView {
         // Swatch bank: every design language's named colours (Styles/).
         addSwatchBank(current: el.fill)
 
+        buildHouseRow(for: el)
+
         label("Stroke")
         let strokeWell = makeColorWell(el.stroke ?? ColorSpec.hex("#FFFFFF"))
         let none = makeCheck("none", on: el.stroke == nil)

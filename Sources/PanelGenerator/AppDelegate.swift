@@ -197,6 +197,31 @@ enum MenuBuilder {
         edit.addItem(item("Make Widget from Selection…", #selector(MainWindowController.pgMakeWidget(_:)), target: wc))
         edit.addItem(item("Make Module Title", #selector(MainWindowController.pgMakeModuleTitle(_:)), target: wc))
         edit.addItem(item("Fit Artwork to Frame", #selector(MainWindowController.pgFitToFrame(_:)), target: wc))
+        edit.addItem(.separator())
+        // Templates: a bundle's house style (logo, footer, title) in one file.
+        edit.addItem(item("Link Template…", #selector(MainWindowController.pgLinkTemplate(_:)), target: wc))
+        edit.addItem(item("Adopt Template…", #selector(MainWindowController.pgAdoptTemplate(_:)), target: wc))
+        edit.addItem(item("Detach from Template", #selector(MainWindowController.pgDetachTemplate(_:)), target: wc))
+        edit.addItem(item("Unlink Template", #selector(MainWindowController.pgUnlinkTemplate(_:)), target: wc))
+        let slotItem = NSMenuItem(title: "House Slot", action: nil, keyEquivalent: "")
+        let slotMenu = NSMenu(title: "House Slot")
+        for (i, name) in ["Title", "Logo", "Footer", "Other"].enumerated() {
+            let mi = item(name, #selector(MainWindowController.pgSetHouseSlot(_:)), target: wc); mi.tag = i
+            slotMenu.addItem(mi)
+        }
+        slotMenu.addItem(.separator())
+        let noSlot = item("None", #selector(MainWindowController.pgSetHouseSlot(_:)), target: wc); noSlot.tag = -1
+        slotMenu.addItem(noSlot)
+        slotItem.submenu = slotMenu
+        edit.addItem(slotItem)
+        let anchorItem = NSMenuItem(title: "House Anchor", action: nil, keyEquivalent: "")
+        let anchorMenu = NSMenu(title: "House Anchor")
+        for (i, name) in ["Centre", "Left Edge", "Right Edge", "Before Title"].enumerated() {
+            let mi = item(name, #selector(MainWindowController.pgSetHouseAnchor(_:)), target: wc); mi.tag = i
+            anchorMenu.addItem(mi)
+        }
+        anchorItem.submenu = anchorMenu
+        edit.addItem(anchorItem)
         edit.addItem(item("Label Selection…", #selector(MainWindowController.pgLabelSelection(_:)), key: "l", target: wc))
         edit.addItem(item("Name from Labels", #selector(MainWindowController.pgNameFromLabels(_:)), key: "L", target: wc))
         edit.addItem(item("Attach Labels to Controls", #selector(MainWindowController.pgAttachLabels(_:)), target: wc))
@@ -224,6 +249,7 @@ enum MenuBuilder {
         view.addItem(item("Reference Panel Right…", #selector(MainWindowController.pgReferenceRight(_:)), target: wc))
         view.addItem(item("Reload Reference Panels", #selector(MainWindowController.pgReloadReferences(_:)), target: wc))
         view.addItem(item("Clear Reference Panels", #selector(MainWindowController.pgClearReferences(_:)), target: wc))
+        view.addItem(item("Show Template Beside", #selector(MainWindowController.pgShowTemplateBeside(_:)), target: wc))
         view.addItem(.separator())
         view.addItem(item("Inspector in Millimetres", #selector(MainWindowController.pgToggleInspectorUnits(_:)), target: wc))
         let snap = item("Snap to Grid", #selector(MainWindowController.pgToggleSnap(_:)), key: "G", target: wc)

@@ -55,6 +55,13 @@ package struct PanelElement: Codable, Hashable, Identifiable {
     /// stacking a second copy on the first — invisible on canvas, doubled in
     /// the export.
     package var labelOwner: UUID? = nil
+    /// In a template document: the house element this belongs to ("title",
+    /// "logo", "footer", "other"). Panels linked to the template draw it.
+    package var houseSlot: String? = nil
+    /// How a house element follows a panel of another width: "centre"
+    /// (default), "left", "right", or "beforeTitle" (a logo kept in front of
+    /// the module title, at the template's gap).
+    package var houseAnchor: String? = nil
     /// SVG path data for a `.path` element, normalised into a 0…1 box so the
     /// frame drives its size. Optional so every document written before the
     /// importer existed decodes unchanged.
@@ -194,5 +201,7 @@ extension PanelElement {
         labelOwner       = try c.decodeIfPresent(UUID.self, forKey: .labelOwner)
         pathData         = try c.decodeIfPresent(String.self, forKey: .pathData)
         isTemplate       = try c.decodeIfPresent(Bool.self, forKey: .isTemplate)
+        houseSlot        = try c.decodeIfPresent(String.self, forKey: .houseSlot)
+        houseAnchor      = try c.decodeIfPresent(String.self, forKey: .houseAnchor)
     }
 }

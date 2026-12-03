@@ -59,6 +59,10 @@ package struct PanelDocument: Codable, Hashable {
     /// Design language id ("paperface", "kurkesmurfer", "serge", "lcars",
     /// "generic"); nil means recognised from the panel itself.
     package var designLanguage: String? = nil
+    /// The template this panel takes its house elements from (logo, footer,
+    /// title style). Relative to the panel's own file on disk; held as an
+    /// absolute path in memory once loaded (see Template.swift).
+    package var template: String? = nil
     /// Panel background (dark / default variant). Defaults to the
     /// Kurkesmurfer panel colour, which Serge's dark panels share.
     package var background: ColorSpec = Kurkesmurfer.background
@@ -258,6 +262,7 @@ extension PanelDocument {
         labelGrid                = try c.decodeIfPresent(LabelGridSpec.self, forKey: .labelGrid)
         title                    = try c.decodeIfPresent(String.self, forKey: .title)
         designLanguage           = try c.decodeIfPresent(String.self, forKey: .designLanguage)
+        template                 = try c.decodeIfPresent(String.self, forKey: .template)
         background    = try c.decodeOr(.background, background)
         lightBackground = try c.decodeIfPresent(ColorSpec.self, forKey: .lightBackground)
         inkDark       = try c.decodeOr(.inkDark, inkDark)

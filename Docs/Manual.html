@@ -200,6 +200,7 @@ line keeps its own colour. Paperface labels, titles and Paris glyphs follow the 
 a label or glyph before a filled shape, a filled shape before an outline. An outline-only shape
 (a Paperface cell, dome or diamond, a delineation box, a line) responds only near its line, so the
 jack inside a cell is simply the jack.</li>
+    <li class="sub"><a href="#templates">Templates: a bundle's house style</a></li>
 <li><b>⌥-click</b> on the same spot steps through everything under the pointer.</li>
 <li><b>⇧-click</b> or <b>⌘-click</b> adds to or removes from the selection. Clicking a member of a
 group selects the whole group.</li>
@@ -335,6 +336,31 @@ gap, the title in Fraunces SemiBold; logo and title centred together on a line 5
 <p>It follows the theme's ink and appears on the canvas, in PNGs and in the exported SVG.
 <b>Edit ▸ Make Module Title</b> converts a title drawn by hand: select the label (and the logo next to
 it) and the text moves into the Title field.</p>
+
+<h3 id="templates">Templates: a bundle's house style</h3>
+<p>A template is an ordinary <code>.panelgen</code> — name it as you like, <code>_House.panelgen</code>
+say; a bundle can have several — that holds the house elements every panel of a bundle shares. In the
+template, select decoration and give it a slot with Edit ▸ <b>House Slot</b>:</p>
+<ul>
+<li><b>Title</b> — a text element whose font, size, weight, tracking, colour and height become the module
+title's. The words are each panel's own Title; if the template's text is in capitals, so is the title.</li>
+<li><b>Logo</b>, <b>Footer</b>, <b>Other</b> — drawn on every linked panel at the template's height.</li>
+</ul>
+<p>Edit ▸ <b>House Anchor</b> says how each follows a panel of another width: <b>Centre</b> (default),
+<b>Left Edge</b>, <b>Right Edge</b>, or <b>Before Title</b> for a logo that stays in front of the title at
+the template's gap, the pair centred together (the Kurkesmurfer lockup). Elements without a slot are the
+template's own — example jacks, notes — and never reach a panel.</p>
+<p>A panel links its template in the Panel inspector (<b>Link…</b>) or with Edit ▸ <b>Adopt Template…</b>,
+which also removes the panel's loose copies of what the template now draws (same footer words, logo parts
+of the same name at the same height) and lists them; Undo puts them back. The link is stored relative to
+the panel's file, so a bundle can be moved, and a template shared between bundles by a linked file.
+<b>Show</b> (or View ▸ Show Template Beside) puts the template next to the panel as a reference; save it
+in another window and every panel follows when PanelGenerator comes back to the front. <b>Detach from
+Template</b> turns what it drew into the panel's own elements, for the one panel that must differ.</p>
+<p>A template that cannot be found is shown in orange in the inspector; the panel is drawn without
+logo and footer and with the design language's title, and emit warns. Emitted SVGs name the template and
+its digest, so a template change shows up as changed artwork. The code is not affected: the provenance
+digest covers components only.</p>
 
 <h2 id="components">8 · Components</h2>
 <p>Every element carries a component binding: a <b>role</b>, an <b>identifier</b>, and where its
