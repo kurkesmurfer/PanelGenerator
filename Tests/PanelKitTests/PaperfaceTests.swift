@@ -574,3 +574,31 @@ final class TemplateTests: XCTestCase {
 private extension PanelElement {
     func minXGap(after other: PanelElement) -> CGFloat { frame.minX - other.frame.maxX }
 }
+
+final class TemplateTitleTests: XCTestCase {
+    /// A panel whose title is a loose label keeps it: Adopt makes it the
+    /// module title rather than deleting it.
+    func testAdoptTakesALooseTitle() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pg-tpl-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var t = PanelDocument(); t.widthHP = 10
+        var title = ElementKind.text.defaultElement(at: .zero)
+        title.params.text = "GTS"; title.params.fontSize = 14; title.w = 40; title.h = 16; title.x = 55; title.y = 10
+        title.houseSlot = "title"
+        t.elements = [title]
+        let url = dir.appendingPathComponent("House.panelgen")
+        try t.save(to: url)
+
+        var doc = PanelDocument(); doc.widthHP = 18
+        var loose = ElementKind.text.defaultElement(at: .zero)
+        loose.params.text = "GTO"; loose.params.fontSize = 14; loose.w = 40; loose.h = 16; loose.x = 100; loose.y = 11
+        var small = ElementKind.text.defaultElement(at: .zero)
+        small.params.text = "CV"; small.params.fontSize = 6; small.w = 10; small.h = 8; small.x = 20; small.y = 12
+        doc.elements = [loose, small]
+        doc.adoptTemplate(url.path)
+        XCTAssertEqual(doc.title, "GTO")
+        XCTAssertEqual(doc.elements.map(\.params.text), ["CV"])
+        XCTAssertTrue(doc.houseElements().contains { $0.params.text == "GTO" })
+    }
+}

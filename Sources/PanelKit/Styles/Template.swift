@@ -181,8 +181,20 @@ extension PanelDocument {
         let house = t.elements.filter { $0.houseSlot != nil }
         let near = 8 / PanelMetrics.mmPerPixel
         var removed: [String] = []
+        // A title set by hand as a loose label: any text in the template
+        // title's band at about its size. Its words become the panel's Title,
+        // so the template draws it instead of losing it.
+        let titleProto = house.first { $0.houseSlot == "title" && $0.kind == .text }
+        var takenTitle: String?
         elements.removeAll { e in
             guard !e.role.isComponent else { return false }
+            if let tp = titleProto, e.kind == .text, abs(tp.center.y - e.center.y) <= near,
+               e.params.fontSize >= tp.params.fontSize * 0.8,
+               !e.params.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                if takenTitle == nil { takenTitle = e.params.text }
+                removed.append("“\(e.params.text)” (now the module title)")
+                return true
+            }
             let hit = house.contains { h in
                 guard abs(h.center.y - e.center.y) <= near else { return false }
                 if e.kind == .text && h.kind == .text {
@@ -193,6 +205,9 @@ extension PanelDocument {
             }
             if hit { removed.append(e.kind == .text ? "“\(e.params.text)”" : e.name) }
             return hit
+        }
+        if (title ?? "").trimmingCharacters(in: .whitespaces).isEmpty, let t = takenTitle {
+            title = t
         }
         return removed
     }
