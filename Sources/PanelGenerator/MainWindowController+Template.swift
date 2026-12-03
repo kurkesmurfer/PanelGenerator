@@ -81,6 +81,13 @@ extension MainWindowController {
         }
     }
 
+    /// Edit ▸ Apply Reference Style (⌥⌘V): the picked reference element's
+    /// look onto the selection.
+    @objc func pgApplyReferenceStyle(_ sender: Any?) {
+        canvas.applyReferenceStyle()
+        reloadInspector()
+    }
+
     /// Edit ▸ House Slot ▸ … (tag indexes Template.slots; -1 clears).
     @objc func pgSetHouseSlot(_ sender: Any?) {
         guard let mi = sender as? NSMenuItem, !canvas.selection.isEmpty else { NSSound.beep(); return }

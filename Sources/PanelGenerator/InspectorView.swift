@@ -54,6 +54,7 @@ final class InspectorView: NSView {
         cursorY = 12
         subviews.forEach { $0.removeFromSuperview() }
 
+        buildReferencePickSection()
         buildPanelSection()
         if let p = cv.primaryElement {
             buildElementSection(for: p)

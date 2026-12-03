@@ -602,3 +602,28 @@ final class TemplateTitleTests: XCTestCase {
         XCTAssertTrue(doc.houseElements().contains { $0.params.text == "GTO" })
     }
 }
+
+final class AdoptStyleTests: XCTestCase {
+    func testTextTakesStyleKeepsWordsAndCentre() {
+        var src = ElementKind.text.defaultElement(at: .zero)
+        src.params.text = "REF"; src.params.fontSize = 7; src.params.bold = false
+        src.params.fontName = "Futura-Medium"; src.params.tracking = 0.4; src.fill = .hex("#AA0000"); src.followsInk = true
+        var t = ElementKind.text.defaultElement(at: .zero)
+        t.params.text = "CV"; t.params.fontSize = 12; t.x = 100; t.y = 50; t.w = 30; t.h = 14
+        let c = t.center
+        XCTAssertTrue(t.adoptStyle(from: src))
+        XCTAssertEqual(t.params.text, "CV")
+        XCTAssertEqual(t.params.fontSize, 7); XCTAssertEqual(t.params.fontName, "Futura-Medium")
+        XCTAssertFalse(t.params.bold); XCTAssertTrue(t.followsInk)
+        XCTAssertEqual(t.center.x, c.x, accuracy: 0.01); XCTAssertEqual(t.center.y, c.y, accuracy: 0.01)
+    }
+
+    func testMismatchesAreRefused() {
+        let text = ElementKind.text.defaultElement(at: .zero)
+        var box = ElementKind.box.defaultElement(at: .zero)
+        XCTAssertFalse(box.adoptStyle(from: text))
+        var jack = ElementKind.jack.defaultElement(at: .zero)
+        let knob = ElementKind.knobMedium.defaultElement(at: .zero)
+        XCTAssertFalse(jack.adoptStyle(from: knob))
+    }
+}

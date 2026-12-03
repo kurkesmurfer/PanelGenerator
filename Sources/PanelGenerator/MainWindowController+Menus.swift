@@ -38,6 +38,8 @@ extension MainWindowController {
     /// action in this switch.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
+        case #selector(pgApplyReferenceStyle(_:)):
+            return canvas.referencePick != nil && !canvas.selection.isEmpty
         case #selector(pgShowTemplateBeside(_:)):
             menuItem.title = canvas.templateNeighbour != nil ? "Hide Template" : "Show Template Beside"
             return canvas.templateNeighbour != nil || canvas.document.templateDocument != nil

@@ -75,6 +75,7 @@ extension CanvasView {
                        withAttributes: attrs)
             ctx.restoreGState()
         }
+        drawReferencePick(in: ctx)
         // The seams, where one panel ends and the next begins.
         if !placedNeighbours.isEmpty {
             ctx.saveGState()
@@ -110,5 +111,68 @@ extension CanvasView {
     func guideSnap(point p: CGPoint) -> GuideSnap {
         PanelDocument.guideSnap(probesX: [p.x], probesY: [p.y],
                                 lines: guideLines(excluding: []), threshold: guideThreshold)
+    }
+
+    // MARK: Picking from a reference
+
+    /// The reference element under a canvas point, topmost first; nil inside
+    /// the edited panel or over empty reference.
+    func referenceElement(at p: CGPoint) -> (element: PanelElement, dx: CGFloat)? {
+        guard !CGRect(origin: .zero, size: document.pixelSize).contains(p) else { return nil }
+        for (n, dx) in placedNeighbours {
+            let local = CGPoint(x: p.x - dx, y: p.y)
+            guard CGRect(origin: .zero, size: n.document.pixelSize).contains(local) else { continue }
+            if let hit = n.document.hitStack(at: local, tolerance: 4 / zoom).first { return (hit, dx) }
+            // Drawn but not stored: a template's title, logo and footer.
+            if let hit = n.document.artwork.reversed().first(where: {
+                $0.isHidden != true && $0.frame.insetBy(dx: -2, dy: -2).contains(local)
+            }) { return (hit, dx) }
+            return nil
+        }
+        return nil
+    }
+
+    /// A click on a reference panel: pick the element there. With ⌥ held,
+    /// also hand its style to the selection at once.
+    func pickFromReference(at p: CGPoint, apply: Bool) -> Bool {
+        guard let hit = referenceElement(at: p) else {
+            if !CGRect(origin: .zero, size: document.pixelSize).contains(p),
+               placedNeighbours.contains(where: {
+                   CGRect(x: $0.dx, y: 0, width: $0.panel.document.pixelSize.width,
+                          height: $0.panel.document.pixelSize.height).contains(p) }) {
+                referencePick = nil; needsDisplay = true; onSelectionChange?()
+                return true
+            }
+            return false
+        }
+        referencePick = hit
+        needsDisplay = true
+        if apply { _ = applyReferenceStyle() } else { onSelectionChange?() }
+        return true
+    }
+
+    /// Gives every selected element the picked element's style; returns how
+    /// many took it (text takes text style, shapes shape style, a component
+    /// only another component of its own kind).
+    @discardableResult
+    package func applyReferenceStyle() -> Int {
+        guard let src = referencePick?.element, !selection.isEmpty else { NSSound.beep(); return 0 }
+        var n = 0
+        mutateSelection("Apply Reference Style") { e in
+            if e.adoptStyle(from: src) { n += 1 }
+        }
+        if n == 0 { NSSound.beep() }
+        onSelectionChange?()
+        return n
+    }
+
+    func drawReferencePick(in ctx: CGContext) {
+        guard let pick = referencePick else { return }
+        ctx.saveGState()
+        ctx.setStrokeColor(NSColor.systemTeal.cgColor)
+        ctx.setLineWidth(1.5 / zoom)
+        ctx.setLineDash(phase: 0, lengths: [4 / zoom, 3 / zoom])
+        ctx.stroke(pick.element.frame.offsetBy(dx: pick.dx, dy: 0).insetBy(dx: -2 / zoom, dy: -2 / zoom))
+        ctx.restoreGState()
     }
 }

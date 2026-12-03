@@ -48,6 +48,13 @@ extension CanvasView {
             return
         }
 
+        // -2. A click on a reference panel picks the element there (⌥ also
+        // applies its style); it never touches the selection.
+        if pickFromReference(at: p, apply: event.modifierFlags.contains(.option)) {
+            isGestureActive = false
+            return
+        }
+
         // -1. Multi-selection: group resize / rotate handles.
         if selection.count > 1, let b = selectionBounds {
             let corner = activeHandles(for: b).contains { d, r in

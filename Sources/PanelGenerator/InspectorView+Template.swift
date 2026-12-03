@@ -58,4 +58,31 @@ extension InspectorView {
         }
         cursorY += rowH + gap
     }
+
+    /// What was picked on a reference panel, and the button that applies it.
+    func buildReferencePickSection() {
+        guard let pick = canvas?.referencePick?.element else { return }
+        section("Reference pick")
+        label(pick.kind.displayName)
+        var desc: String
+        if pick.kind == .text {
+            let font = pick.params.fontName ?? (pick.params.bold ? "System Bold" : "System")
+            desc = "“\(pick.params.text)” · \(font) \(Geo.fmt(pick.params.fontSize))"
+        } else {
+            desc = pick.name.isEmpty ? pick.kind.displayName : pick.name
+        }
+        desc += pick.followsInk ? " · ink" : " · \(pick.fill.hexString)"
+        let text = NSTextField(labelWithString: desc)
+        text.font = NSFont.systemFont(ofSize: 11)
+        text.lineBreakMode = .byTruncatingTail
+        text.toolTip = desc
+        addControl(text)
+        let wc = window?.windowController as? MainWindowController
+        let n = canvas?.selection.count ?? 0
+        let button = makeButton(n == 0 ? "Select elements to restyle" : "Apply to \(n) selected  ⌥⌘V") {
+            wc?.pgApplyReferenceStyle(nil)
+        }
+        button.isEnabled = n > 0
+        addButtonRow([button])
+    }
 }

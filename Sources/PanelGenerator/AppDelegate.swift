@@ -199,6 +199,10 @@ enum MenuBuilder {
         edit.addItem(item("Fit Artwork to Frame", #selector(MainWindowController.pgFitToFrame(_:)), target: wc))
         edit.addItem(.separator())
         // Templates: a bundle's house style (logo, footer, title) in one file.
+        let applyStyle = item("Apply Reference Style", #selector(MainWindowController.pgApplyReferenceStyle(_:)),
+                              key: "v", target: wc)
+        applyStyle.keyEquivalentModifierMask = [.command, .option]
+        edit.addItem(applyStyle)
         edit.addItem(item("Link Template…", #selector(MainWindowController.pgLinkTemplate(_:)), target: wc))
         edit.addItem(item("Adopt Template…", #selector(MainWindowController.pgAdoptTemplate(_:)), target: wc))
         edit.addItem(item("Detach from Template", #selector(MainWindowController.pgDetachTemplate(_:)), target: wc))

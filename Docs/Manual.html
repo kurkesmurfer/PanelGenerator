@@ -257,6 +257,14 @@ locks onto the matching one next door. Use it to line up a family (GTO beside GT
 Rack shows the step. Each panel remembers its references (in the app's preferences, not in the file),
 and they are re-read from disk whenever PanelGenerator comes to the front; Reload and Clear Reference
 Panels are in the same menu.</p>
+<p><b>Taking style from a reference.</b> Click an element on a reference or template panel to pick it:
+it gets a teal outline and the inspector shows it under <i>Reference pick</i>. Your own selection is
+not touched. Then select elements on your panel and choose Edit ▸ <b>Apply Reference Style</b>
+(<kbd>⌥⌘V</kbd>) or the inspector's Apply button — or ⌥-click the reference element to apply in one
+go. Text takes font, size, weight, letter spacing and colour (including Follows ink) and keeps its own
+words and centre; shapes take fill, stroke and the theme switches, boxes their corner radii; a
+component takes size, colours and style only from another component of its own kind. Elements that do
+not match (a label from a box) are left alone.</p>
 <h3 id="copy">Copy, duplicate, flip</h3>
 <table>
 <tr><th>Command</th><th>Keys</th><th>Does</th></tr>

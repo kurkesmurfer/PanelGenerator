@@ -62,16 +62,19 @@ package final class CanvasView: NSView {
     /// same grid, for aligning one module with the one it sits next to in
     /// Rack. Drawn and snapped to; never selected, edited or saved.
     package var leftNeighbour: NeighbourPanel? {
-        didSet { resizeToFitDocument(); needsDisplay = true }
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
     }
     package var rightNeighbour: NeighbourPanel? {
-        didSet { resizeToFitDocument(); needsDisplay = true }
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
     }
     /// The panel's template, shown outermost on the right. Separate from the
     /// reference panels, so showing or hiding it leaves them alone.
     package var templateNeighbour: NeighbourPanel? {
-        didSet { resizeToFitDocument(); needsDisplay = true }
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
     }
+    /// The element last clicked on a reference or template panel: the source
+    /// for Apply Reference Style. `dx` is where its panel is drawn.
+    package internal(set) var referencePick: (element: PanelElement, dx: CGFloat)?
 
     private var suppressNotifications = false
     var suppressUndoRegistration = false
