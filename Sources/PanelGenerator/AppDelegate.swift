@@ -196,6 +196,8 @@ enum MenuBuilder {
         edit.addItem(item("Bind Primitives as Components", #selector(MainWindowController.pgBindPrimitives(_:)), target: wc))
         edit.addItem(item("Make Widget from Selection…", #selector(MainWindowController.pgMakeWidget(_:)), target: wc))
         edit.addItem(item("Make Module Title", #selector(MainWindowController.pgMakeModuleTitle(_:)), target: wc))
+        edit.addItem(item("Name Layers from Identifiers", #selector(MainWindowController.pgNameLayersFromIdentifiers(_:)),
+                          target: wc))
         edit.addItem(item("Fit Artwork to Frame", #selector(MainWindowController.pgFitToFrame(_:)), target: wc))
         edit.addItem(.separator())
         // Templates: a bundle's house style (logo, footer, title) in one file.
