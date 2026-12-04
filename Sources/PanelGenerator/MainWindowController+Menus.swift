@@ -38,6 +38,13 @@ extension MainWindowController {
     /// action in this switch.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
+        case #selector(pgRemoveReference(_:)), #selector(pgClearReferences(_:)), #selector(pgReloadReferences(_:)):
+            return !canvas.leftNeighbours.isEmpty || !canvas.rightNeighbours.isEmpty
+        case #selector(pgApplyReferenceStyle(_:)):
+            return canvas.referencePick != nil && !canvas.selection.isEmpty
+        case #selector(pgShowTemplateBeside(_:)):
+            menuItem.title = canvas.templateNeighbour != nil ? "Hide Template" : "Show Template Beside"
+            return canvas.templateNeighbour != nil || canvas.document.templateDocument != nil
         case #selector(pgToggleSnap(_:)):
             menuItem.state = canvas.snapEnabled ? .on : .off
         case #selector(pgSetSnapStep(_:)):
@@ -49,9 +56,22 @@ extension MainWindowController {
             menuItem.state = canvas.document.sergeGridOuterHalfSteps ? .on : .off
         case #selector(pgSetCustomGrid(_:)):
             menuItem.state = canvas.snapMode == .customGrid ? .on : .off
+        case #selector(pgSetPaperfaceGrid(_:)):
+            menuItem.state = canvas.snapMode == .paperfaceGrid ? .on : .off
+        case #selector(pgSetPaperfacePitch(_:)):
+            menuItem.state = PaperfaceGrid.columnHP(for: canvas.document) == menuItem.tag ? .on : .off
         case #selector(pgSetThemePreview(_:)):
             let wantsLight = menuItem.tag == 1
             menuItem.state = (canvas.themePreview == .light) == wantsLight ? .on : .off
+        case #selector(pgToggleSnapToElements(_:)):
+            menuItem.state = canvas.snapToElements ? .on : .off
+        case #selector(pgToggleInspectorUnits(_:)):
+            menuItem.state = InspectorView.useMillimetres ? .on : .off
+        case #selector(pgToggleMarqueeEnclosed(_:)):
+            menuItem.state = canvas.marqueeEnclosedOnly ? .on : .off
+        case #selector(pgSelectSame(_:)), #selector(pgFlipHorizontal(_:)), #selector(pgFlipVertical(_:)),
+             #selector(pgDuplicateDown(_:)), #selector(pgDuplicateRight(_:)):
+            return !canvas.selection.isEmpty
         case #selector(pgDeselectAll(_:)):
             return !canvas.selection.isEmpty
         case #selector(pgUndo(_:)):

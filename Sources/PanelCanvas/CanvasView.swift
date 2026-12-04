@@ -44,7 +44,7 @@ package final class CanvasView: NSView {
     /// `.uniform` is the older single-step grid, still used verbatim for
     /// resize handles and arrow-key nudging in all three modes, since "snap
     /// to grid lines" isn't a coherent idea for a resize.
-    package enum SnapMode { case uniform, sergeGrid, customGrid }
+    package enum SnapMode { case uniform, sergeGrid, customGrid, paperfaceGrid }
     package var snapMode: SnapMode = .sergeGrid
     /// Which theme variant the canvas currently draws -- editing preview
     /// only (View ▸ Theme); never persisted to the document itself. Defaults
@@ -57,6 +57,25 @@ package final class CanvasView: NSView {
 
     package var onChange: (() -> Void)?
     package var onSelectionChange: (() -> Void)?
+
+    /// Read-only panels shown flush against the left and right edges, on the
+    /// same grid, for aligning one module with the one it sits next to in
+    /// Rack. Drawn and snapped to; never selected, edited or saved.
+    /// Nearest first: [0] butts against the panel, each next one further out.
+    package var leftNeighbours: [NeighbourPanel] = [] {
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
+    }
+    package var rightNeighbours: [NeighbourPanel] = [] {
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
+    }
+    /// The panel's template, shown outermost on the right. Separate from the
+    /// reference panels, so showing or hiding it leaves them alone.
+    package var templateNeighbour: NeighbourPanel? {
+        didSet { referencePick = nil; resizeToFitDocument(); needsDisplay = true }
+    }
+    /// The element last clicked on a reference or template panel: the source
+    /// for Apply Reference Style. `dx` is where its panel is drawn.
+    package internal(set) var referencePick: (element: PanelElement, dx: CGFloat)?
 
     private var suppressNotifications = false
     var suppressUndoRegistration = false
@@ -102,13 +121,13 @@ package final class CanvasView: NSView {
     /// the scroll view, which swallows clicks, and only the 48 pt margin was
     /// live.
     var contentOrigin: CGPoint {
-        let s = document.pixelSize
-        return CGPoint(x: max(Self.margin, (bounds.width  - s.width  * zoom) / 2),
+        let s = workspaceSize
+        return CGPoint(x: max(Self.margin, (bounds.width  - s.width  * zoom) / 2) + leftExtent * zoom,
                        y: max(Self.margin, (bounds.height - s.height * zoom) / 2))
     }
 
     func resizeToFitDocument() {
-        let s = document.pixelSize
+        let s = workspaceSize
         var newSize = CGSize(width: s.width * zoom + Self.margin * 2,
                              height: s.height * zoom + Self.margin * 2)
         if let visible = enclosingScrollView?.contentView.bounds.size {
@@ -273,14 +292,32 @@ package final class CanvasView: NSView {
             return
         }
         guard !selection.isEmpty else { return }
-        mutateSelection("Nudge") {
-            $0.frame.origin.x += delta.dx
-            $0.frame.origin.y += delta.dy
+        // Labels belonging to a nudged control travel with it.
+        let moving = selection.union(document.labelsFollowing(selection))
+        var els = document.elements
+        for i in els.indices where moving.contains(els[i].id) {
+            els[i].frame.origin.x += delta.dx
+            els[i].frame.origin.y += delta.dy
         }
+        apply(elements: els, name: "Nudge")
     }
 
     // Stored state for CanvasView+Drawing (extensions cannot hold stored properties).
     var marqueeRect: CGRect?
+    /// Marquee takes only elements entirely inside it, rather than any it
+    /// touches. Set from the app (Edit ▸ Select ▸ Marquee Selects Enclosed Only).
+    package var marqueeEnclosedOnly = false
+    /// ⌥-click cycling through the elements under one spot.
+    var pickCycle: (point: CGPoint, index: Int)?
+    /// The element the last mouse-down picked, so mouse-up agrees with it.
+    var pickedID: UUID?
+    /// Snap to other elements' edges and centres (smart guides). Set from the
+    /// app (View ▸ Snap to Elements); works with or without grid snapping.
+    package var snapToElements = true
+    /// The guide lines that caught during the current gesture, for drawing.
+    var activeGuides: GuideSnap?
+    /// Guide reach on screen, independent of zoom.
+    var guideThreshold: CGFloat { 6 / zoom }
 
     // Stored state for CanvasView+Handles (extensions cannot hold stored properties).
     var handleSize: CGFloat { 8 / zoom }

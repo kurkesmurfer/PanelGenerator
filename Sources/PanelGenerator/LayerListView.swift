@@ -120,7 +120,7 @@ final class LayerListView: NSView {
         guard let cv = canvas else { return }
         let newRows = Array(cv.document.elements.reversed())
         let newSignature = newRows.map {
-            "\($0.id.uuidString)|\($0.name)|\($0.isHidden == true)|\($0.groupID?.uuidString ?? "")|\($0.kind.rawValue)"
+            "\($0.id.uuidString)|\($0.name)|\($0.enumName)|\($0.role.rawValue)|\($0.isHidden == true)|\($0.groupID?.uuidString ?? "")|\($0.kind.rawValue)"
         }
         rows = newRows
         if newSignature != signature {
@@ -292,7 +292,13 @@ final class LayerRowView: NSView {
 
         let hidden = element.isHidden == true
         eye.title = hidden ? "○" : "◉"
-        let base = element.name.isEmpty ? element.kind.displayName : element.name
+        // A component named in the Component inspector shows that name: the
+        // identifier is what it is called everywhere that matters (the enum,
+        // compare, the code), and a stale layer name beside it misleads.
+        let layerName = element.name.isEmpty ? element.kind.displayName : element.name
+        let base = element.role.isComponent && !element.enumName.isEmpty
+            && element.enumName.caseInsensitiveCompare(layerName) != .orderedSame
+            ? "\(element.enumName)  ·  \(layerName)" : layerName
         label.stringValue = element.groupID != nil ? "▸ " + base : base
         label.textColor = hidden ? .secondaryLabelColor : .labelColor
         // A bound component is not artwork; mark it so the two are tellable
